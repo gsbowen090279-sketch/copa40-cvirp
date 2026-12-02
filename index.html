@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#1f1d5c">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Copa 40 CVIRP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Copa 40">
+<style>
+:root{--v1:#1f1d5c;--v2:#6a3fd6;--cy:#22c8e5;--mag:#d63ad6;--oro:#f2b705;--fondo:#f2f1fa;--txt:#17153d;--gris:#5e5b7d;--borde:#dcdaf0;--ok:#16a34a;--mal:#dc2626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--txt)}
+header{padding-top:calc(12px + env(safe-area-inset-top))!important;background:radial-gradient(circle at 20% 0,#3b2a9a,#14124a 70%);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px}
+header .logo{height:60px;width:auto;flex:none;background:#fff;border-radius:10px;padding:3px}
+header h1{margin:0;font-size:1.25rem;line-height:1.1}header p{margin:2px 0 0;font-size:.8rem;opacity:.85}
+.franja{height:5px;background:linear-gradient(90deg,var(--cy),var(--v2) 55%,var(--mag))}
+nav{display:flex;background:#fff;border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:2}
+nav button{flex:1;border:0;background:none;padding:12px 4px;font:600 .9rem system-ui;color:var(--gris);border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:var(--v1);border-color:var(--v2)}
+main{max-width:860px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:1.05rem;margin:0 0 10px;color:var(--v1)}h3{font-size:.95rem;margin:14px 0 8px;color:var(--v2)}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fila>*{flex:1 1 140px}
+input,select{width:100%;padding:10px;border:1px solid var(--borde);border-radius:10px;font:inherit;background:#fff}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:600 .9rem system-ui;cursor:pointer;background:var(--v2);color:#fff;flex:0 0 auto}
+.btn.sec{background:#ece9fb;color:var(--v1)}.btn.mal{background:#fde8e8;color:var(--mal)}.btn.ok{background:var(--ok)}
+.btn.chico{padding:6px 10px;font-size:.8rem}
+.item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--borde)}.item:last-child{border:0}
+.item .t{flex:1}.muted{color:var(--gris);font-size:.85rem}
+.tag{display:inline-block;background:#ece9fb;color:var(--v1);border-radius:20px;padding:2px 9px;font-size:.75rem;font-weight:700}
+.match{border:1px solid var(--borde);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.lado{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px}
+.lado.gana{background:linear-gradient(90deg,#e6fbf0,#fff);font-weight:700}.lado.gana::after{content:"🏆";margin-left:auto}
+.lado.pierde{opacity:.55}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--borde)}
+th{color:var(--gris);font-size:.75rem;text-transform:uppercase}td:nth-child(2),th:nth-child(2){text-align:left}
+tr.top td:first-child{color:var(--v2);font-weight:800}
+.campeon{text-align:center;background:linear-gradient(135deg,var(--v1),var(--v2));color:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
+.campeon b{display:block;font-size:1.3rem;color:var(--oro)}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--txt);color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;display:none;z-index:9;max-width:90vw}
+#msg.err{background:var(--mal)}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" alt="Logo CVIRP" src="logo.webp">
+  <div><h1>Copa 40 CVIRP</h1><p>Campeonato de Cuarenta por parejas · todo dos</p></div>
+</header>
+<div class="franja"></div>
+<nav id="tabs"><button data-t="partidos" class="on">🃏 Partidos</button><button data-t="tabla">📊 Tabla</button><button data-t="parejas">👥 Parejas</button><button data-t="admin">🔒 Admin</button></nav>
+<main>
+  <section id="v-partidos"></section>
+  <section id="v-tabla" class="oculto"></section>
+  <section id="v-parejas" class="oculto"></section>
+  <section id="v-admin" class="oculto">
+    <div id="login" class="card">
+      <h2>Ingreso del administrador</h2>
+      <div class="fila"><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (4 a 6 números)" autocomplete="off"><button class="btn" id="bLogin">Entrar</button></div>
+      <div class="fila oculto" id="filaHuella" style="margin-top:10px"><button class="btn ok" id="bHuella">👆 Entrar con huella / Face ID</button></div>
+      <p class="muted" id="pinAyuda"></p>
+    </div>
+    <div id="panel" class="oculto">
+      <div class="fila" style="justify-content:flex-end;margin-bottom:10px"><button class="btn sec chico oculto" id="bActHuella" style="flex:0 0 auto">👆 Activar huella en este teléfono</button><button class="btn sec chico oculto" id="bQuitHuella" style="flex:0 0 auto">Quitar huella</button><button class="btn sec chico" id="bSalir" style="flex:0 0 auto">Cerrar sesión</button></div>
+      <div class="card"><h2>1 · Jugadores</h2>
+        <div class="fila"><input id="jN" maxlength="40" placeholder="Nombre del jugador"><button class="btn" id="bJug">Agregar</button><button class="btn sec oculto" id="bJugX">Cancelar</button></div>
+        <div id="lJug"></div></div>
+      <div class="card"><h2>2 · Parejas</h2>
+        <div class="fila"><select id="pA"></select><select id="pB"></select><button class="btn" id="bPar">Crear pareja</button><button class="btn sec oculto" id="bParX">Cancelar</button></div>
+        <div class="fila" style="margin-top:8px"><button class="btn sec" id="bSortear">🎲 Sortear jugadores libres</button></div>
+        <div id="lPar"></div></div>
+      <div class="card"><h2>3 · Contrincantes y ganadores</h2>
+        <div class="fila"><select id="mX"></select><span style="flex:0 0 auto;font-weight:800">vs</span><select id="mY"></select><input id="mR" type="number" min="1" max="30" value="1" style="flex:0 0 80px" title="Ronda"><button class="btn" id="bMat">Crear partido</button><button class="btn sec oculto" id="bMatX">Cancelar</button></div>
+        <div class="fila" style="margin-top:8px"><button class="btn sec" id="bTodos">🔁 Todos contra todos (crea los que faltan)</button></div>
+        <p class="muted">Toca la pareja ganadora en cada partido. Tócala de nuevo para quitar el resultado.</p>
+        <div id="lMat"></div></div>
+      <div class="card"><h2>4 · Fase final</h2>
+        <p class="muted">Con todos los ganadores de grupos registrados, arma la fase final según la tabla de posiciones.</p>
+        <div class="fila"><button class="btn" id="bSemi">Semifinales (4 primeros)</button><button class="btn sec" id="bFin">Solo final (2 primeros)</button></div>
+        <div id="lFin" style="margin-top:10px"></div></div>
+      <div class="card"><h2>Reiniciar</h2>
+        <div class="fila"><button class="btn mal" id="bReMat">Borrar partidos</button><button class="btn mal" id="bReTodo">Borrar partidos y parejas</button></div>
+        <p class="muted">Los jugadores se conservan.</p></div>
+    </div>
+  </section>
+</main>
+<div id="msg"></div>
+<div id="instalar" class="oculto" style="position:fixed;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px;box-shadow:0 6px 24px #0003;z-index:8;display:flex;gap:10px;align-items:center"><img src="icon-192.png" alt="" style="width:40px;height:40px;border-radius:8px"><span id="instTxt" style="flex:1;font-size:.88rem">Instala la Copa 40 en tu teléfono</span><button class="btn chico" id="bInst">Instalar</button><button class="btn sec chico" id="bInstX">✕</button></div>
+<script>
+var ST=null,TOK=null,ED={j:null,p:null,m:null};
+try{TOK=sessionStorage.getItem('c40tok');}catch(e){}
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function aviso(t,err){var m=$('msg');m.textContent=t;m.className=err?'err':'';m.style.display='block';clearTimeout(aviso.t);aviso.t=setTimeout(function(){m.style.display='none';},2800);}
+var API='https://script.google.com/macros/s/AKfycbwO78nRo-3g41xRl8LT_uDWbnr4kHawRNwirjGzcIf0pWzc-7ANL7dXHXwXIxZiTTTd/exec';
+function llamar(fn,args,ok){
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f:fn,a:args||[]}),redirect:'follow',credentials:'omit'})
+  .then(function(r){return r.json();}).then(function(x){
+    if(!x||!x.ok){aviso((x&&x.error)||'Error.',true);if(x&&/Sesi[oó]n/.test(x.error))salir(true);ok&&ok.err&&ok.err(x);return;}
+    if(x.st){ST=x.st;pintar();}ok&&ok(x);})
+  .catch(function(){aviso('Sin conexión. Intenta de nuevo.',true);});}
+function adm(acc,d,ok){llamar('api_admin',[TOK,acc,d||{}],ok);}
+function J(id){var j=ST.jug.filter(function(x){return x.id===id;})[0];return j?j.n:'—';}
+function PN(id){var p=ST.par.filter(function(x){return x.id===id;})[0];return p?J(p.a)+' & '+J(p.b):'Por definir';}
+function PNum(id){var i=ST.par.map(function(p){return p.id;}).indexOf(id);return i<0?'':'P'+(i+1);}
+function enPar(jid,salvo){return ST.par.some(function(p){return p.id!==salvo&&(p.a===jid||p.b===jid);});}
+/* --- pestañas --- */
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+  ['partidos','tabla','parejas','admin'].forEach(function(t){$('v-'+t).classList.toggle('oculto',t!==b.dataset.t);});};});
+/* --- vistas públicas --- */
+function matchHTML(m,admin){
+  function lado(k){var id=m[k],c=m.g?(m.g===k?'gana':'pierde'):'';
+    return '<div class="lado '+c+'"'+(admin&&id?' style="cursor:pointer" data-gan="'+m.id+'" data-k="'+k+'"':'')+'><span class="tag">'+esc(PNum(id))+'</span>'+esc(PN(id))+'</div>';}
+  var tit=m.f==='grupos'?'Ronda '+m.r:m.t;
+  return '<div class="match"><div class="muted" style="display:flex;gap:6px;align-items:center"><b style="flex:1">'+esc(tit)+'</b>'+
+   (admin&&m.f==='grupos'?'<button class="btn sec chico" data-med="'+m.id+'">Editar</button>':'')+
+   (admin?'<button class="btn mal chico" data-mdel="'+m.id+'">Borrar</button>':'')+'</div>'+lado('x')+lado('y')+'</div>';}
+function pintar(){
+  if(!ST)return;
+  var gr=ST.mat.filter(function(m){return m.f==='grupos';}).sort(function(a,b){return a.r-b.r||a.id-b.id;});
+  var fi=ST.mat.filter(function(m){return m.f!=='grupos';});
+  var h='';
+  if(ST.campeon)h+='<div class="campeon">🏆 Campeones de la Copa 40<b>'+esc(PN(ST.campeon))+'</b></div>';
+  if(fi.length)h+='<div class="card"><h2>Fase final</h2>'+fi.map(function(m){return matchHTML(m,false);}).join('')+'</div>';
+  if(gr.length){var r=null;h+='<div class="card"><h2>Partidos</h2>';gr.forEach(function(m){if(m.r!==r){r=m.r;}h+=matchHTML(m,false);});h+='</div>';}
+  if(!gr.length&&!fi.length)h+='<div class="card muted">Aún no hay partidos. El administrador los arma desde la pestaña Admin.</div>';
+  $('v-partidos').innerHTML=h;
+  var t=ST.tabla||[];
+  $('v-tabla').innerHTML='<div class="card"><h2>Tabla de clasificación</h2>'+(t.length?'<table><thead><tr><th>#</th><th>Pareja</th><th>PJ</th><th>PG</th><th>PP</th><th>Pts</th></tr></thead><tbody>'+
+    t.map(function(x,i){return '<tr class="'+(i<4?'top':'')+'"><td>'+(i+1)+'</td><td><span class="tag">'+esc(PNum(x.id))+'</span> '+esc(PN(x.id))+'</td><td>'+x.pj+'</td><td>'+x.pg+'</td><td>'+x.pp+'</td><td><b>'+x.pts+'</b></td></tr>';}).join('')+
+    '</tbody></table><p class="muted">Partido ganado = 2 puntos. Desempate: ganados, perdidos y resultado entre ellos.</p>':'<p class="muted">Sin parejas todavía.</p>')+'</div>';
+  var libres=ST.jug.filter(function(j){return !enPar(j.id);});
+  $('v-parejas').innerHTML='<div class="card"><h2>Parejas ('+ST.par.length+')</h2>'+(ST.par.length?ST.par.map(function(p){return '<div class="item"><span class="tag">'+esc(PNum(p.id))+'</span><span class="t">'+esc(J(p.a))+' & '+esc(J(p.b))+'</span></div>';}).join(''):'<p class="muted">Aún no hay parejas.</p>')+
+    (libres.length?'<h3>Sin pareja</h3><p class="muted">'+libres.map(function(j){return esc(j.n);}).join(' · ')+'</p>':'')+'</div>';
+  if(TOK)pintarAdmin();
+}
+/* --- administrador --- */
+function opts(list,sel,ph){return '<option value="">'+ph+'</option>'+list.map(function(o){return '<option value="'+o.v+'"'+(o.v===sel?' selected':'')+'>'+esc(o.t)+'</option>';}).join('');}
+function pintarAdmin(){
+  $('lJug').innerHTML=ST.jug.map(function(j){var p=enPar(j.id);return '<div class="item"><span class="t">'+esc(j.n)+(p?'':' <span class="muted">· libre</span>')+'</span><button class="btn sec chico" data-jed="'+j.id+'">Editar</button><button class="btn mal chico" data-jdel="'+j.id+'">Borrar</button></div>';}).join('')||'<p class="muted">Sin jugadores.</p>';
+  var pe=ED.p?ST.par.filter(function(p){return p.id===ED.p;})[0]:null;
+  var disp=ST.jug.filter(function(j){return !enPar(j.id,ED.p);}).map(function(j){return{v:j.id,t:j.n};});
+  $('pA').innerHTML=opts(disp,pe?pe.a:null,'Jugador 1');$('pB').innerHTML=opts(disp,pe?pe.b:null,'Jugador 2');
+  $('lPar').innerHTML=ST.par.map(function(p){return '<div class="item"><span class="tag">'+esc(PNum(p.id))+'</span><span class="t">'+esc(J(p.a))+' & '+esc(J(p.b))+'</span><button class="btn sec chico" data-ped="'+p.id+'">Editar</button><button class="btn mal chico" data-pdel="'+p.id+'">Borrar</button></div>';}).join('')||'<p class="muted">Sin parejas.</p>';
+  var me=ED.m?ST.mat.filter(function(m){return m.id===ED.m;})[0]:null;
+  var po=ST.par.map(function(p){return{v:p.id,t:PNum(p.id)+' · '+J(p.a)+' & '+J(p.b)};});
+  $('mX').innerHTML=opts(po,me?me.x:null,'Pareja A');$('mY').innerHTML=opts(po,me?me.y:null,'Pareja B');
+  if(me)$('mR').value=me.r;
+  var gr=ST.mat.filter(function(m){return m.f==='grupos';}).sort(function(a,b){return a.r-b.r||a.id-b.id;});
+  $('lMat').innerHTML=gr.map(function(m){return matchHTML(m,true);}).join('')||'<p class="muted">Sin partidos.</p>';
+  $('lFin').innerHTML=ST.mat.filter(function(m){return m.f!=='grupos';}).map(function(m){return matchHTML(m,true);}).join('');
+  $('bJug').textContent=ED.j?'Guardar':'Agregar';$('bJugX').classList.toggle('oculto',!ED.j);
+  $('bPar').textContent=ED.p?'Guardar pareja':'Crear pareja';$('bParX').classList.toggle('oculto',!ED.p);
+  $('bMat').textContent=ED.m?'Guardar partido':'Crear partido';$('bMatX').classList.toggle('oculto',!ED.m);
+}
+function mostrarPanel(){huellaUI();$('login').classList.toggle('oculto',!!TOK);$('panel').classList.toggle('oculto',!TOK);pintar();}
+function salir(local){if(!local&&TOK)llamar('api_salir',[TOK]);TOK=null;try{sessionStorage.removeItem('c40tok');}catch(e){}mostrarPanel();}
+$('bLogin').onclick=function(){var p=$('pin').value.trim();if(!/^\d{4,6}$/.test(p))return aviso('El PIN tiene de 4 a 6 números.',true);
+  llamar('api_login',[p],function(x){TOK=x.token;try{sessionStorage.setItem('c40tok',TOK);}catch(e){}$('pin').value='';mostrarPanel();aviso('Bienvenido, administrador');});};
+$('pin').onkeydown=function(e){if(e.key==='Enter')$('bLogin').click();};
+$('bSalir').onclick=function(){salir();};
+$('bJug').onclick=function(){var n=$('jN').value.trim();if(n.length<2)return aviso('Escribe el nombre.',true);
+  adm(ED.j?'jugEditar':'jugNuevo',{id:ED.j,n:n},function(){aviso(ED.j?'Jugador actualizado':'Jugador agregado');ED.j=null;$('jN').value='';pintar();});};
+$('jN').onkeydown=function(e){if(e.key==='Enter')$('bJug').click();};
+$('bJugX').onclick=function(){ED.j=null;$('jN').value='';pintar();};
+$('bPar').onclick=function(){var a=+$('pA').value,b=+$('pB').value;if(!a||!b)return aviso('Elige los dos jugadores.',true);
+  adm(ED.p?'parEditar':'parNueva',{id:ED.p,a:a,b:b},function(){aviso(ED.p?'Pareja actualizada':'Pareja creada');ED.p=null;pintar();});};
+$('bParX').onclick=function(){ED.p=null;pintar();};
+$('bSortear').onclick=function(){adm('parSortear',{},function(){aviso('Parejas sorteadas');});};
+$('bMat').onclick=function(){var x=+$('mX').value,y=+$('mY').value;if(!x||!y)return aviso('Elige las dos parejas.',true);
+  adm(ED.m?'matEditar':'matNuevo',{id:ED.m,x:x,y:y,r:+$('mR').value||1},function(){aviso(ED.m?'Partido actualizado':'Partido creado');ED.m=null;pintar();});};
+$('bMatX').onclick=function(){ED.m=null;pintar();};
+$('bTodos').onclick=function(){adm('matTodos',{},function(){aviso('Cruces creados');});};
+$('bSemi').onclick=function(){adm('armarFinal',{q:4},function(){aviso('Semifinales armadas');});};
+$('bFin').onclick=function(){adm('armarFinal',{q:2},function(){aviso('Final armada');});};
+$('bReMat').onclick=function(){if(prompt('Se borrarán todos los partidos y resultados. Escribe REINICIAR para confirmar:')==='REINICIAR')adm('reiniciar',{confirmar:'REINICIAR'},function(){aviso('Partidos borrados');});};
+$('bReTodo').onclick=function(){if(prompt('Se borrarán partidos y parejas. Escribe REINICIAR para confirmar:')==='REINICIAR')adm('reiniciar',{confirmar:'REINICIAR',todo:true},function(){aviso('Reiniciado');});};
+$('panel').addEventListener('click',function(e){var b=e.target.closest('[data-jed],[data-jdel],[data-ped],[data-pdel],[data-med],[data-mdel],[data-gan]');if(!b)return;var d=b.dataset;
+  if(d.jed){ED.j=+d.jed;$('jN').value=J(ED.j);$('jN').focus();pintar();}
+  else if(d.jdel){if(confirm('¿Borrar a '+J(+d.jdel)+'?'))adm('jugBorrar',{id:+d.jdel},function(){aviso('Jugador borrado');});}
+  else if(d.ped){ED.p=+d.ped;pintar();$('pA').scrollIntoView({block:'center'});}
+  else if(d.pdel){if(confirm('¿Borrar la pareja '+PN(+d.pdel)+'? También se borran sus partidos sin resultado.'))adm('parBorrar',{id:+d.pdel},function(){aviso('Pareja borrada');});}
+  else if(d.med){ED.m=+d.med;pintar();$('mX').scrollIntoView({block:'center'});}
+  else if(d.mdel){if(confirm('¿Borrar este partido?'))adm('matBorrar',{id:+d.mdel},function(){aviso('Partido borrado');});}
+  else if(d.gan){var m=ST.mat.filter(function(q){return q.id===+d.gan;})[0];adm('ganador',{id:m.id,g:m.g===d.k?null:d.k},function(){aviso(m.g===d.k?'Resultado quitado':'Ganador registrado');});}
+});
+
+/* ---------- huella / Face ID (WebAuthn) ---------- */
+function b64u(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function deb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function rnd(n){var u=new Uint8Array(n);crypto.getRandomValues(u);return u;}
+function devGet(){try{return JSON.parse(localStorage.getItem('c40dev')||'null');}catch(e){return null;}}
+function devSet(v){try{v?localStorage.setItem('c40dev',JSON.stringify(v)):localStorage.removeItem('c40dev');}catch(e){}}
+var HUELLA=false;
+if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)
+  PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(v){HUELLA=v;huellaUI();}).catch(function(){});
+function huellaUI(){var d=devGet();
+  $('filaHuella').classList.toggle('oculto',!(HUELLA&&d&&!TOK));
+  $('bActHuella').classList.toggle('oculto',!(HUELLA&&TOK&&!d));
+  $('bQuitHuella').classList.toggle('oculto',!(TOK&&d));}
+$('bActHuella').onclick=function(){
+  navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Copa 40 CVIRP'},user:{id:rnd(16),name:'admin-copa40',displayName:'Administrador Copa 40'},
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],timeout:60000,attestation:'none',
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'}}})
+  .then(function(c){var id=b64u(c.rawId);llamar('api_devReg',[TOK,id],function(x){devSet({c:id,k:x.key});huellaUI();aviso('Huella activada en este teléfono');});})
+  .catch(function(){aviso('No se activó la huella.',true);});};
+$('bHuella').onclick=function(){var d=devGet();if(!d)return;
+  navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:deb64u(d.c)}],userVerification:'required',timeout:60000}})
+  .then(function(){var f=function(x){TOK=x.token;try{sessionStorage.setItem('c40tok',TOK);}catch(e){}mostrarPanel();aviso('Bienvenido, administrador');};
+    f.err=function(x){if(/vencida|no registrada/.test(x.error)){devSet(null);huellaUI();}};
+    llamar('api_devLogin',[d.c,d.k],f);})
+  .catch(function(){aviso('No se reconoció la huella. Usa tu PIN.',true);});};
+$('bQuitHuella').onclick=function(){var d=devGet();if(d)llamar('api_devQuitar',[d.c,d.k]);devSet(null);huellaUI();aviso('Huella quitada de este teléfono');};
+/* ---------- instalar como app ---------- */
+var PROMPT=null,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function cerrarInst(){$('instalar').classList.add('oculto');try{localStorage.setItem('c40inst','1');}catch(e){}}
+var yaCerro=false;try{yaCerro=!!localStorage.getItem('c40inst');}catch(e){}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();PROMPT=e;if(!yaCerro&&!standalone)$('instalar').classList.remove('oculto');});
+if(ios&&!standalone&&!yaCerro){$('instTxt').textContent='En iPhone: toca Compartir ⬆️ y luego "Agregar a inicio".';$('bInst').classList.add('oculto');$('instalar').classList.remove('oculto');}
+$('bInst').onclick=function(){if(PROMPT){PROMPT.prompt();PROMPT.userChoice.then(cerrarInst);}};
+$('bInstX').onclick=cerrarInst;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+llamar('api_estado',[],function(x){$('pinAyuda').textContent=x.pinListo?'':'Primer ingreso: el PIN que escribas quedará como PIN del administrador.';mostrarPanel();});
+setInterval(function(){if(!document.hidden&&!TOK)llamar('api_estado',[]);},30000);
+</script>
+</body>
+</html>
